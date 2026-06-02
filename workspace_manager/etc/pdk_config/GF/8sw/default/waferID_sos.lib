@@ -1,0 +1,11 @@
+############################################################################
+##
+##   File Name:       waferID_sos.lib
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     WaferID SOS library template for GF 8sw process
+##
+############################################################################
+
+#DEFINE waferID waferID

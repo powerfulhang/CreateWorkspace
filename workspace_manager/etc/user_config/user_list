@@ -1,0 +1,18 @@
+############################################################################
+##
+##   File Name:       user_list
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     Initial designer user list
+##
+############################################################################
+
+#[Layout]
+user01
+user02
+
+#[CAD]
+cad.admin
+
+#[Design]

@@ -1,0 +1,67 @@
+sosCreateLibPostTrigger=nil
+;;;;add sos
+let((clioDir)
+    clioDir = getShellEnvVar("CLIOSOFT_DIR")
+    load((strcat clioDir "/scripts/cds_sosviadfII.il"))
+)
+
+;;;;setting simulation
+setShellEnvVar(strcat("user=" getLogin()))
+envSetVal("asimenv.startup" "projectDir" 'string strcat("/simulation/" getShellEnvVar("user")))
+envSetVal("adexl.results" "saveDir" 'string strcat("/simulation/" getShellEnvVar("user")))
+;envSetVal("asimenv.startup" "hostMode" 'string "distributed")
+envSetVal("spectre.opts" "additionalArgs" 'string "soft_bin=allmodels max_minstep_nonconv=1000")
+
+;;;;setting not auto open schematic when open layoutXL
+;envSetVal("layoutXL" "lxSchematicDefaultApp" 'cyclic "None")
+envSetVal("layoutXL" "saveViewSubType" 'boolean nil)
+
+;;;;set simulation default backgroun to white
+envSetVal("viva.rectGraph" "background" 'string "white")
+envSetVal("viva.rectGraph" "foreground" 'string "black")
+
+;;;;auto open library
+hiRegTimer("ddsOpenLibManager()" 1)
+
+;;;;add dynamic link
+load(strcat(getShellEnvVar("HPEESOF_DIR") "/idf/config/.cdsinit"))
+
+;;;;add calibre to virtuoso
+unless(boundp('MGC_CALIBRE_GLOBALS_SKL_LOADED) && MGC_CALIBRE_GLOBALS_SKL_LOADED
+    mgc_home = getShellEnvVar("MGC_HOME")
+    if(mgc_home && isDir(mgc_home) && isReadable(mgc_home) then
+        load(strcat(mgc_home "/shared/pkgs/icv/tools/queryskl/calibre.skl"))
+    else
+        printf("Calibre Skill Interface not loaded.\n")
+    )
+); unless
+
+procedure( mgc_start_calibre_trigger( run_type win)
+    printf( "Starting %s run on top cell in %L\n" run_type win)
+    ;Set Calibre Interactive Runset File
+    setShellEnvVar("MGC_CALIBRE_DRC_RUNSET_FILE=/sos/inHouse_Tools/cad.admin/pdk/pdk_runset/awsc/228GTR/awsc_228gtr_202503_drc.runset")
+    setShellEnvVar("MGC_CALIBRE_LVS_RUNSET_FILE=/sos/inHouse_Tools/cad.admin/pdk/pdk_runset/awsc/228GTR/awsc_228gtr_202503_lvs.runset")
+    printf( "Using Calibre Interactive DRC Runset: %s\n" strcat(getShellEnvVar("MGC_CALIBRE_DRC_RUNSET_FILE")))
+    printf( "Using Calibre Interactive LVS Runset: %s\n" strcat(getShellEnvVar("MGC_CALIBRE_LVS_RUNSET_FILE")))
+) ; end procedure
+
+;;;;;load custom bindkeys
+;load(strcat("/home/" getShellEnvVar("user") "/CDSBindkeys.il"))
+load("/sos/inHouse_Tools/cad.admin/tools/virtuoso/bindkeys/bindkeys.il")
+load("/sos/inHouse_Tools/cad.admin/tools/virtuoso/smartermicro_tools_menu/smartermicro_tools.il")
+sosShowCheckOutsOnExit=nil
+
+;;;;;load custom skill
+customFile=strcat("/home/" getShellEnvVar("user") "/skill")
+if(isDir(customFile)
+    foreach( file setof(element_ getDirFiles(customFile) equal(".il" index(element_ ".il")))
+        printf( "Loading %s from custom skill file...\n" file)
+        load( strcat( customFile sprintf(nil "/%s" file)))
+    );foreach
+);if
+
+when( getShellEnvVar("SKILLCAD_PATH") &&
+    isReadable(strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad.il"))
+    load( strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad.il"))
+    load( strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad-crack.ile"), "willyterra")
+)

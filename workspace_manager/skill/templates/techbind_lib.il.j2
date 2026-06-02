@@ -1,0 +1,39 @@
+;; File Name: skill/templates/techbind_lib.il.j2
+;; Author:    user01
+;; Time:      2026-05-28
+;; Version:   V2.1
+;; Description: Phase 2 tech file binding with explicit success exit for replay mode
+;; Run ONLY after soscmd exitsos -F has completed.
+;; Tech: {{ tech_name }}
+;;
+;; Round 28: lib_root injected for path resolution logging.
+;;   ddGetObj may still work with just libname; error check added.
+;; Round 32: explicit exit() added on success so phase-2 replay terminates
+;;   cleanly instead of dropping into interactive mode.
+let( (liblist libroot libname libpath lib errcount)
+    libroot = "{{ lib_root }}"
+    liblist = list(
+{%- for name in lib_names %}
+        "{{ name }}"{{ "," if not loop.last else "" }}
+{%- endfor %}
+    )
+    errcount = 0
+    foreach( libname liblist
+        libpath = strcat( libroot "/" libname )
+        printf("TECHBIND: resolving %s -> %s\n" libname libpath)
+        lib = ddGetObj( libname )
+        if( lib then
+            techBindTechFile( lib "{{ tech_name }}" )
+            printf("TECHBIND OK: %s -> {{ tech_name }}\n" libname)
+        else
+            printf("TECHBIND FAIL: %s not found (path=%s)\n" libname libpath)
+            errcount = errcount + 1
+        ) ; if
+    ) ; foreach
+    if( errcount > 0 then
+        printf("TECHBIND ERRORS=%d\n" errcount)
+        exit( 1 )
+    ) ; if
+    printf("TECHBIND COMPLETE\n")
+    exit()
+) ; let

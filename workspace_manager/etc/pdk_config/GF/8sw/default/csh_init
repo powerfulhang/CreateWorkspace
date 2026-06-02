@@ -1,0 +1,13 @@
+############################################################################
+##
+##   File Name:       csh_init
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     CSH environment init for GF 8sw process
+##
+############################################################################
+
+# Legacy docs used /pdk/GF_PDK/.../V1.3_9.x, but sh05 currently mounts the
+# live SOI_8SW kit at /pdk/GF/SOI_8SW without a version subdirectory.
+setenv GF_PDK_HOME /pdk/GF/SOI_8SW

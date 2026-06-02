@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# wm — IC Workspace Manager launcher (bash)
+# Version: V1.1
+#   V1.1 — added flock-based single-instance guard per user (refuse to start if
+#          another wm process is already running for the same UNIX user).
+
+WM_HOME="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+
+# Source environment overrides (sets PYTHON3)
+# shellcheck source=/dev/null
+[ -f "$WM_HOME/etc/env.sh" ] && . "$WM_HOME/etc/env.sh"
+PYTHON3="${PYTHON3:-python3}"
+
+export PYTHONPATH="$WM_HOME"
+export WM_CONFIG_DIR="$WM_HOME/etc"
+export WM_USER_CWD="$(pwd)"
+
+# ── Single-instance guard (per-user advisory flock) ────────────────────────
+# Lock is held via an open file descriptor; kernel auto-releases on process
+# exit (success, error, or crash), so no stale-file cleanup is needed.
+WM_USERNAME="${USER:-$(id -un)}"
+WM_LOCK_FILE="${WM_LOCK_FILE:-/tmp/wm.${WM_USERNAME}.lock}"
+
+# Open the lock file on a dedicated fd. Using bash's "fd auto-allocation" so
+# we don't collide with python's stdio.
+exec {WM_LOCK_FD}>"$WM_LOCK_FILE"
+if ! flock -n "$WM_LOCK_FD"; then
+    holder="$(cat "$WM_LOCK_FILE" 2>/dev/null || echo '?')"
+    cat >&2 <<EOF
+wm: ERROR — another wm process is already running for user '$WM_USERNAME'.
+    holder pid : $holder
+    lock file  : $WM_LOCK_FILE
+
+Wait for the existing wm to finish before launching a new one.
+If you are certain no wm is running (stale lock), recover with:
+    kill $holder 2>/dev/null ; rm -f "$WM_LOCK_FILE"
+EOF
+    exit 11
+fi
+# Record holder pid for diagnostic messages. The fd stays open; truncating
+# the file via path is safe because flock holds the lock on the inode.
+printf '%d\n' "$$" >&"$WM_LOCK_FD"
+
+exec "$PYTHON3" -m ui.app "$@"

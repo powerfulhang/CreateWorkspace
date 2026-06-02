@@ -1,0 +1,19 @@
+############################################################################
+##
+##   File Name:       library_config.lib.sh05
+##   Author:          hang.shi
+##   Time:            2026-05-29
+##   Version:         V1.0
+##   Description:     sh05 override for GF 8sw library config
+##
+############################################################################
+
+#set display menu
+DEFINE 01_Basic_Lib 01_Basic_Lib
+ASSIGN 01_Basic_Lib COMBINE analogLib sbaLib basic sample US_8ths cdsDefTechLib
+
+DEFINE 02_PDK_Lib 02_PDK_Lib
+ASSIGN 02_PDK_Lib COMBINE csoi8sw esd8sw csoi8sw_tech
+
+#DEFINE 04_WaferID_Lib 04_WaferID_Lib
+#ASSIGN 04_WaferID_Lib COMBINE

@@ -1,0 +1,27 @@
+############################################################################
+##
+##   File Name:       pdk.lib
+##   Author:          hang.shi
+##   Time:            2026-05-11
+##   Version:         V1.0
+##   Description:     PDK library definitions for AWSC HBT_228FTR process
+##
+############################################################################
+
+#basic lib
+DEFINE cdsDefTechLib $CDSHOME/tools/dfII/etc/cdsDefTechLib
+DEFINE analogLib $CDSHOME/tools/dfII/etc/cdslib/artist/analogLib
+DEFINE sbaLib $CDSHOME/tools/dfII/etc/cdslib/artist/sbaLib
+DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic
+DEFINE sample $CDSHOME/tools/dfII/samples/cdslib/sample
+DEFINE US_8ths $CDSHOME/tools/dfII/etc/cdslib/sheets/US_8ths
+DEFINE avTech $ASSURAHOME/tools/assura/etc/avtech/avTech
+DEFINE connectLib $AMSHOME/tools/affirma_ams/etc/connect_lib/connectLib
+
+#foundry pdk & sm pdk lib
+
+DEFINE AWSC_H228_FTR_PDK /pdk/AWSC_PDK/HBT_228FTR/PDK_H_228_FTR_HBT_DesignKit_2025_03/Virtuoso/IC61/AWSC_H228_FTR_PDK
+#DEFINE AWSC_CB01_PDK /pdk/AWSC_PDK/Cu_Bump_CB01_60um_dia/Cu_Bump_CB01_DesignKit_2024_02/Virtuoso/IC61/AWSC_CB01_PDK
+DEFINE AWSC_CB01_PDK /pdk/AWSC_PDK/Cu_Bump_CB01_60um_dia/Cu_Bump_CB01_DesignKit_2025_01/Virtuoso/IC61/AWSC_CB01_PDK
+
+DEFINE logo_lib /pdk/SmarterMicro_PDK/AWSC_228FTR_LOGO/logo_lib

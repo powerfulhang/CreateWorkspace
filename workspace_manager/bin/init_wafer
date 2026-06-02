@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""
+bin/init_wafer — CLI entry point for InitWaferWorkflow
+
+Usage:
+  init_wafer [--dry-run] --config-json <path>
+
+Accept --config-json with InitWaferFormData fields as JSON.
+After success, prints a summary of what was created.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# Ensure workspace_manager/ is on sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from core.config import Config
+from core.logger import WMLogger
+from core.sos_client import SOSClient
+from workflows.init_wafer import InitWaferWorkflow
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Initialize a new WaferID workspace"
+    )
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--config-json", help="JSON file with InitWaferFormData")
+    args = parser.parse_args()
+
+    cfg = Config()
+    cfg.dry_run = args.dry_run
+
+    if not args.config_json:
+        parser.error("--config-json is required")
+
+    form_data = json.loads(Path(args.config_json).read_text(encoding="utf-8"))
+    wafer_id = form_data["wafer_id"]
+
+    with WMLogger(cfg.log_dir, wafer_id, "init_wafer",
+                  dry_run=args.dry_run) as log:
+        sos = SOSClient(log, dry_run=args.dry_run)
+        wf = InitWaferWorkflow(cfg, sos, log)
+        result = wf.run(
+            wafer_id=wafer_id,
+            foundry=form_data["foundry"],
+            process=form_data["process"],
+            sos_server_path=form_data["sos_server_path"],
+            sos_server_name=form_data["sos_server_name"],
+            sos_project_name=form_data["sos_project_name"],
+            tapeout_type=form_data["tapeout_type"],
+            analog_ip_version=form_data.get("analog_ip_version", ""),
+            project_directory=form_data.get("project_directory",
+                                            cfg.project_root),
+        )
+
+    if result.success:
+        print(f"[OK] init_wafer complete: {result.wafer_id}")
+        print(f"  Wafer directory: {cfg.wafer_dir(result.wafer_id)}")
+    else:
+        print(f"[FAIL] init_wafer FAILED: {result.error}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

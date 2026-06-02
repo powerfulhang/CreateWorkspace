@@ -1,0 +1,116 @@
+# =============================================================================
+# workspace_manager / workspace creation configuration
+# Contains: servers, tapeout types, function presets, ACL, IP references
+# =============================================================================
+
+version: "2.0"
+
+# ---------------------------------------------------------------------------
+# SOS server list (static fallback for dry-run / offline testing)
+# ---------------------------------------------------------------------------
+sos:
+  known_servers:
+    # ── 生产命名服务器（[Foundry]_[Year]_Q[N]_Q[N]）──
+    - GF_2026_Q1_Q2      # primary:6006  cache:6007  /sos_data/GF/
+    - AWSC_2026_Q1_Q2    # primary:6008  cache:6009  /sos_data/AWSC/
+    # ── Legacy 服务器（保留运行，不用于新项目）──
+    - primary_sh05       # primary:6000  cache:6001
+    - sh_test_Q1         # primary:6002  cache:6003
+    - sh_test_Q2         # primary:6004  cache:6005
+
+# ---------------------------------------------------------------------------
+# Tapeout types and function library presets
+# ---------------------------------------------------------------------------
+tapeout_types:
+  - SOI
+  - HBT
+  - IPD
+
+function_presets:
+  - "Analog Digital Top Sim"
+  - "Analog Digital Top Sim Switch"
+  - "Analog Digital Top Sim LNA"
+  - "Analog Digital Top Sim Switch LNA"
+  - "Analog Digital Top Sim LNA Driver"
+  - "Analog Digital Top Sim Switch Driver"
+  - "Analog Digital Top Sim Switch Driver Filter"
+  - "Analog Digital Top Sim Switch Driver LNA Filter"
+
+# ---------------------------------------------------------------------------
+# Workspace defaults
+# These entries control who always gets a personal workspace when any project
+# is added. The `group` field is descriptive only and does not change behavior.
+# ---------------------------------------------------------------------------
+workspace_defaults:
+  fixed_workspace_members:
+    - username: "user01"
+      group: "cad"
+      note: "Default CAD/admin workspace owner in sh05"
+    - username: "user05"
+      group: "layout"
+      note: "Always prepare a layout workspace"
+    - username: "user10"
+      group: "layout"
+      note: "Always prepare a layout workspace"
+  fixed_workspace_departments: []
+
+# ---------------------------------------------------------------------------
+# Permissions used by soscmd create / modattr
+# ---------------------------------------------------------------------------
+acl_defaults:
+  soi_lib_owner:   "cad.admin"
+  soi_lib_group:   "cad"
+  soi_lib_read:    "world"
+  soi_lib_write:   "owner"
+  world_lib_owner: "cad.admin"
+  world_lib_group: "all_my_groups"
+  world_lib_read:  "world"
+  world_lib_write: "world"
+
+# ---------------------------------------------------------------------------
+# Analog IP reference table
+# ---------------------------------------------------------------------------
+ip_references:
+  7rf:
+    project:   "GF_7RF_1P4M"
+    libs:
+      - ref: "GF7RF1P4M_ana"
+        local: "GF7RF1P4M_ana"
+        versioned: true
+      - ref: "GF7RF_bench"
+        local: "GF7RF_bench"
+        versioned: false
+    summary_files:
+      - ref: "GF7RF1P4M_ana_summary.xlsx"
+        local: "00_Tapeout_File/04_IP_Cosim_Info/GF7RF1P4M_ana_summary.xlsx"
+      - ref: "GF7RF_cosim.xlsx"
+        local: "00_Tapeout_File/04_IP_Cosim_Info/GF7RF_cosim.xlsx"
+    sosd_ip_placeholder: "GF7RF1P4M_20231031"
+
+  "55XR1.0":
+    project:   "XMC55XR1.0_1.1_1P4M"
+    libs:
+      - ref: "XMC55XR1p1_1P4M_ana"
+        local: "XMC55XR1p1_1P4M_ana"
+        versioned: true
+      - ref: "XMC55XR1p1_bench"
+        local: "XMC55XR1p1_bench"
+        versioned: false
+    summary_files:
+      - ref: "XMC55XR1p1_1P4M_ana_summary.xlsx"
+        local: "00_Tapeout_File/04_IP_Cosim_Info/XMC55XR1p1_1P4M_ana_summary.xlsx"
+      - ref: "XMC55XR1p1_cosim.xlsx"
+        local: "00_Tapeout_File/04_IP_Cosim_Info/XMC55XR1p1_cosim.xlsx"
+    sosd_ip_placeholder: "XMC55XR1p1_1P4M_20231031"
+
+  "55LDMOS":
+    _alias: "55XR1.0"
+
+  "55XR1.2":
+    project:   "XMC55XR1.2_1P4M"
+    libs:
+      - ref: "XMC55XR1p2_1P4M_ana"
+        local: "XMC55XR1p2_1P4M_ana"
+        versioned: true
+    summary_files: []
+    sosd_ip_placeholder: ~

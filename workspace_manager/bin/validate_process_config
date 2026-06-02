@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""
+Validate one foundry/process configuration without touching SOS or project data.
+
+Usage:
+  validate_process_config --foundry GF --process 8sw
+"""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from core.config import Config
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Validate a workspace_manager foundry/process entry"
+    )
+    parser.add_argument("--foundry", required=True)
+    parser.add_argument("--process", required=True)
+    args = parser.parse_args()
+
+    cfg = Config()
+    pdk = cfg.require_pdk(args.foundry, args.process)
+
+    checks = []
+    checks.append(("sosd template", cfg.sosd_template_path(pdk.sosd_template)))
+    checks.append(("EDA module", cfg.eda_module_path(pdk.eda_module)))
+    checks.append(("PDK template directory",
+                   cfg.pdk_template_dir(args.foundry, args.process)))
+
+    pdk_dir = cfg.pdk_template_dir(args.foundry, args.process)
+    required_files = ["pdk.lib", "library_config.lib", "waferID_sos.lib"]
+    for name in required_files:
+        checks.append(("required PDK file", os.path.join(pdk_dir, name)))
+
+    optional_files = [".cdsinit", ".cdsenv", "display.drf", "csh_init"]
+    for name in optional_files:
+        path = os.path.join(pdk_dir, name)
+        if os.path.exists(path):
+            checks.append(("optional PDK file", path))
+
+    failed = []
+    for label, path in checks:
+        ok = os.path.exists(path)
+        status = "OK" if ok else "FAIL"
+        print("[{0}] {1}: {2}".format(status, label, path))
+        if not ok:
+            failed.append(path)
+
+    if pdk.has_ip_reference:
+        ip_key = pdk.ip_reference_key or args.process
+        ip_ref = cfg.get_ip_reference(ip_key)
+        if ip_ref:
+            print("[OK] IP reference '{0}': project={1}".format(
+                ip_key, ip_ref.project
+            ))
+        else:
+            print("[FAIL] IP reference not found: {0}".format(ip_key))
+            failed.append("ip_reference:{0}".format(ip_key))
+
+    if failed:
+        print("\nProcess configuration is incomplete.")
+        sys.exit(1)
+
+    print("\nProcess configuration is complete.")
+
+
+if __name__ == "__main__":
+    main()

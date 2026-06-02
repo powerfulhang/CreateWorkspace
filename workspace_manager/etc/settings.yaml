@@ -1,0 +1,98 @@
+# =============================================================================
+# workspace_manager / user-facing deployment settings
+#
+# This is the first file to edit when moving workspace_manager to a new server.
+# See also: etc/README.md
+#
+# Most common manual edits:
+#   - software.admin.*                     : admin / SOS identities
+#   - project.workspace.workspace_defaults : fixed workspace members
+#   - project.personnel                    : optional personnel overrides
+#   - project.pdk_map                      : foundry/process overrides
+#
+# Internal files remain split by concern:
+#   - runtime.yaml: low-level defaults
+#   - workspace.yaml: workspace/SOS/project behavior
+#   - personnel.yaml: designer/personnel lists
+#   - pdk_map.yaml: foundry/process registry
+#
+# Relative software paths are resolved as follows:
+#   - paths.template_dir is resolved from this etc/ directory
+#   - config_paths.* are resolved from paths.template_dir
+#   - $WM_HOME and ${WM_HOME} expand to the workspace_manager install root
+#   - $CONFIG_DIR and ${CONFIG_DIR} expand to this etc/ directory
+# =============================================================================
+
+version: "2.0"
+
+config_files:
+  runtime: "runtime.yaml"
+  workspace: "workspace.yaml"
+  personnel: "personnel.yaml"
+  pdk_map: "pdk_map.yaml"
+
+# ---------------------------------------------------------------------------
+# Software configuration: edit for each server/install location.
+# ---------------------------------------------------------------------------
+software:
+  runtime:
+    python3_path: "/usr/bin/python3"
+
+  paths:
+    template_dir: ".."
+    alias_gen: "alias_gen.csh"
+
+    sos_data_root: "/sos_data"
+    project_root: "/project/Design_Data"
+    smartermicro_root: "/project/smarterMicro_IP"
+    log_dir: "/home/user01/LOG/workspace_manager"
+    cad_admin_home: "/home/user01"
+
+  config_paths:
+    sos_config_dir: "etc/sos_config"
+    eda_config_dir: "etc/eda_config"
+    pdk_config_dir: "etc/pdk_config"
+    user_config_dir: "etc/user_config"
+    global_cds_lib: "etc/pdk_config/global_config/cds.lib"
+
+  system:
+    cad_admin_user: "cad.admin"
+    user_temp_user: "user_temp"
+    cad_group: "cad"
+    world_group: "all_my_groups"
+
+  admin:
+    # sh05 uses single-identity user01. Production will normally use cad.admin
+    # and/or the site SOS admin account after local verification.
+    sos_admin_user: "user01"
+    sos_admin_env: ""
+    sosadmin_bin: "/softwares/cliosoft/sos_7.05.p3_linux64/bin/sosadmin"
+    sos_project_admin_user: "user01"
+    project_admin_user: "user01"
+
+  sos:
+    default_server_path: "GF"
+    workarea_flags:
+      - "-LCACHED"
+
+  # virtuoso block is now managed exclusively in runtime.yaml (Round 26+).
+  # Do NOT duplicate lsf_queue / replay_mode here — the _deep_merge would
+  # override the runtime.yaml values and break env-aware LSF channel selection.
+
+# ---------------------------------------------------------------------------
+# Project behavior: safe to edit without changing software paths.
+# ---------------------------------------------------------------------------
+project:
+  workspace:
+    sos:
+      known_servers:
+        - "GF_2026_Q1_Q2"
+        - "AWSC_2026_Q1_Q2"
+        - "primary_sh05"
+        - "sh_test_Q1"
+        - "sh_test_Q2"
+
+    tapeout_types:
+      - "SOI"
+      - "HBT"
+      - "IPD"

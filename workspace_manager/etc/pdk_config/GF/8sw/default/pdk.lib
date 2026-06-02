@@ -1,0 +1,32 @@
+############################################################################
+##
+##   File Name:       pdk.lib
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     PDK library definitions for GF 8sw process
+##
+############################################################################
+
+#basic lib
+DEFINE cdsDefTechLib $CDSHOME/tools/dfII/etc/cdsDefTechLib
+DEFINE analogLib $CDSHOME/tools/dfII/etc/cdslib/artist/analogLib
+DEFINE sbaLib $CDSHOME/tools/dfII/etc/cdslib/artist/sbaLib
+DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic
+DEFINE sample $CDSHOME/tools/dfII/samples/cdslib/sample
+DEFINE US_8ths $CDSHOME/tools/dfII/etc/cdslib/sheets/US_8ths
+DEFINE avTech $ASSURAHOME/tools/assura/etc/avtech/avTech
+DEFINE connectLib $AMSHOME/tools/affirma_ams/etc/connect_lib/connectLib
+
+#foundry pdk & sm pdk lib
+DEFINE csoi8sw $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/csoi8sw
+ASSIGN csoi8sw DISPLAY GF
+DEFINE esd8sw $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/esd8sw
+ASSIGN esd8sw DISPLAY GF
+DEFINE csoi8sw_tech $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/csoi8sw_tech_M1_M2_MT_MA
+ASSIGN csoi8sw_tech DISPLAY GF
+DEFINE logo_lib /pdk/SmarterMicro_PDK/GF_8SW_LOGO/logo_lib
+# DEFINE csoi8sw_SC_10T_DG24BBS /pdk/GF_PDK/Library_IP/SOI_8SW/csoi8sw_SC_10T_DG24BBS_2020q4v1/oa/csoi8sw_SC_10T_DG24BBS
+DEFINE csoi8sw_SC_10T_DG24BBS /pdk/GF_PDK/Library_IP/SOI_8SW/csoi8sw_SC_10T_DG24BBS_2025q4v1/oa/csoi8sw_SC_10T_DG24BBS/
+DEFINE SealRing_Lib /pdk/SmarterMicro_PDK/SealRing_Lib/GF/8SW/SealRing_Lib
+DEFINE Pcell_lib /pdk/SmarterMicro_PDK/Pcell_Lib/GF8SW_1P4M_Cell

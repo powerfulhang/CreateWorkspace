@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""
+bin/add_project — CLI entry point for AddProjectWorkflow
+
+Usage:
+  add_project [--dry-run] [--wafer-id WAFER_ID] --config-json <path>
+
+If --wafer-id is omitted, it is auto-detected by scanning the current
+working directory (or WM_USER_CWD env var) against project_root in
+workspace.yaml.  This works regardless of how deep inside the waferID
+tree the user launched from (e.g. from CDS_workspace/ or any sub-dir).
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# Ensure workspace_manager/ is on sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from core.config import Config
+from core.logger import WMLogger
+from core.naming import ProjectSpec, validate_spec
+from core.sos_client import SOSClient
+from skill.runner import SkillRunner
+from workflows.add_project import AddProjectWorkflow
+
+
+def main() -> None:
+    # Parse a minimal first pass to get --dry-run before Config() is called,
+    # so detect_wafer_id() can use the already-loaded project_root.
+    parser = argparse.ArgumentParser(
+        description="Add a project to a WaferID workspace"
+    )
+    parser.add_argument("--dry-run", action="store_true")
+    # --wafer-id default is resolved AFTER Config is loaded (see below)
+    parser.add_argument("--wafer-id", default=None)
+    parser.add_argument("--config-json", help="JSON file with AddProjectFormData")
+    args = parser.parse_args()
+
+    cfg = Config()
+    cfg.dry_run = args.dry_run
+
+    # Resolve waferID: explicit flag wins; otherwise auto-detect from CWD
+    # relative to project_root (works from any depth inside the waferID tree).
+    wafer_id = args.wafer_id or cfg.detect_wafer_id()
+    if not wafer_id:
+        parser.error(
+            "--wafer-id could not be auto-detected from the current directory.\n"
+            f"  project_root = {cfg.project_root}\n"
+            "  Run from inside a waferID directory, or pass --wafer-id explicitly."
+        )
+
+    if not args.config_json:
+        parser.error("--config-json is required in headless mode")
+
+    form_data = json.loads(Path(args.config_json).read_text(encoding="utf-8"))
+
+    spec = ProjectSpec(
+        project=form_data["project"],
+        die=form_data["die"],
+        version=form_data["version"],
+        number=form_data["number"],
+        functions=form_data["functions"],
+    )
+    errors = validate_spec(spec)
+    if errors:
+        for e in errors:
+            print(f"ERROR: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    pdk = cfg.require_pdk(form_data["foundry"], form_data["process"])
+
+    with WMLogger(cfg.log_dir, wafer_id, "add_project",
+                  dry_run=args.dry_run) as log:
+        sos = SOSClient(log, dry_run=args.dry_run)
+        runner = SkillRunner(cfg, log)
+        wf = AddProjectWorkflow(cfg, sos, runner, log)
+        result = wf.run(
+            spec=spec,
+            wafer_id=wafer_id,
+            sos_server=form_data["sos_server_name"],
+            sos_project=form_data["sos_project_name"],
+            tapeout_type=form_data["tapeout_type"],
+            sos_acl=form_data["sos_acl"],
+            pdk_entry=pdk,
+            all_persons=form_data.get("sh_persons", [])
+                        + form_data.get("gz_persons", []),
+            project_directory=form_data.get("project_directory",
+                                            cfg.project_root),
+        )
+
+    if result.success:
+        print(f"[OK] add_project complete: {result.sos_lib_file}")
+        print(f"  Libraries created: {result.lib_names}")
+    else:
+        print(f"[FAIL] add_project FAILED: {result.error}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

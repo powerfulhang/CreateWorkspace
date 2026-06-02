@@ -1,0 +1,1271 @@
+# =============================================================================
+# workspace_manager / PDK registry  —  pdk_map.yaml
+#
+# Each entry defines everything the system needs to know about a
+# Foundry + Process combination:
+#   - which sosd.cfg template to copy
+#   - which tech file name to use in techbind_lib.il
+#   - whether it has analog IP references (ip_references in workspace.yaml)
+#   - whether it needs a csh_init step
+#   - any process-specific extra files or dirs
+#   - the EDA module template to use
+#
+# Lookup key: foundry (case-sensitive) → process (case-sensitive)
+#
+# Process names MUST match the directory names under
+#   <template_dir>/etc/pdk_config/<Foundry>/<Process>/
+# and the production server's pdk_config directory structure.
+#
+# Source of truth for foundry/process names: pdk_config/ directory on
+# the production EDA server (cross-referenced with create_workspace.sh).
+# For a new foundry/process, start from etc/process_template/ first.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# GF (GlobalFoundries)
+# ---------------------------------------------------------------------------
+GF:
+  "7rf":
+    sosd_template:    "7rf_sosd.cfg"
+    tech_name:        ~                   # 7RF uses IP-embedded tech; no explicit techbind
+    has_ip_reference: true
+    ip_reference_key: "7rf"              # → workspace.yaml ip_references["7rf"]
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:
+      - "03_SmarterMicro_IP"
+      - "00_Tapeout_File/04_IP_Cosim_Info"
+    extra_soscmd_files: []
+    notes: "GF 7RF 1P4M — requires soscmd addreference for Analog IP"
+
+  "7sw":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "csoi7sw"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 7SW SOI"
+
+  "8sw":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "csoi8sw"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_8sw.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 8SW SOI — standard flow"
+
+  "9sw":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "csoi9sw"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_9sw.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 9SW SOI"
+
+  "9sw_slate":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 9SW Slate variant"
+
+  "45RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 45nm RF SOI"
+
+  "130RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 130nm RF SOI"
+
+  "130CBIC":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "cmos130cbic"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_130cbic.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 130CBIC"
+
+  "130HPSIGE-8HP":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 130nm HP SiGe 8HP BiCMOS"
+
+  "350PASIGE_5PA4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 350nm PA SiGe 5PA4"
+
+  "130BCDlite_GEN2":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files:
+      - "create_lib.il"
+    notes: "GF 130BCDlite GEN2"
+
+  "180BCDlite_GEN2":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "cmos180bcdlG2"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files:
+      - "create_lib.il"
+    notes: "GF 180BCDlite GEN2"
+
+  "130NSX1":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "cmos130nsx1"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_130nsx1.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "GF 130NSX1 CMOS"
+
+# ---------------------------------------------------------------------------
+# XMC (Xiamen Semiconductor Manufacturing)
+# ---------------------------------------------------------------------------
+XMC:
+  "55RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "XMC 55nm RF SOI baseline process"
+
+  "55RF_Dummy_Recipe":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "XMC 55nm RF SOI Dummy Recipe"
+
+  "55LDMOS":
+    sosd_template:    "xmc1.0_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: true
+    ip_reference_key: "55XR1.0"            # → workspace.yaml ip_references["55XR1.0"]
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:
+      - "03_SmarterMicro_IP"
+      - "00_Tapeout_File/04_IP_Cosim_Info"
+    extra_soscmd_files: []
+    notes: "XMC 55nm LDMOS — shares IP flow with 55XR1.0"
+
+  "55XR1.0":
+    sosd_template:    "xmc1.0_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: true
+    ip_reference_key: "55XR1.0"
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:
+      - "03_SmarterMicro_IP"
+      - "00_Tapeout_File/04_IP_Cosim_Info"
+    extra_soscmd_files: []
+    notes: "XMC 55nm RF SOI XR1.0"
+
+  "55XR1.1":
+    sosd_template:    "xmc1.0_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: true
+    ip_reference_key: "55XR1.0"            # XR1.1 uses same IP reference as XR1.0
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:
+      - "03_SmarterMicro_IP"
+      - "00_Tapeout_File/04_IP_Cosim_Info"
+    extra_soscmd_files: []
+    notes: "XMC 55nm RF SOI XR1.1"
+
+  "55XR1.2":
+    sosd_template:    "xmc1.2_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: true
+    ip_reference_key: "55XR1.2"
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:
+      - "03_SmarterMicro_IP"
+      - "00_Tapeout_File/04_IP_Cosim_Info"
+    extra_soscmd_files: []
+    notes: "XMC 55nm RF SOI XR1.2"
+
+  "40RF_XR2.0":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "XMC 40nm RF SOI XR2.0"
+
+# ---------------------------------------------------------------------------
+# AWSC (Advanced Wireless Semiconductor Company)
+# ---------------------------------------------------------------------------
+AWSC:
+  "BiHEMT_BM250":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC BiHEMT BM250"
+
+  "228FT":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 228FT"
+
+  "HBT_228FTR":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 228FTR — process dir: pdk_config/AWSC/HBT_228FTR/default/"
+
+  "HBT_228GTR":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 228GTR — process dir: pdk_config/AWSC/HBT_228GTR/default/"
+
+  "HBT_228GTRplus":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 228GTRplus — process dir: pdk_config/AWSC/HBT_228GTRplus/default/"
+
+  "229FTR":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 229FTR"
+
+  "229GTR":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 229GTR"
+
+  "234":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 234"
+
+  "237":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "AWSC HBT 237"
+
+# ---------------------------------------------------------------------------
+# Cansemi
+# ---------------------------------------------------------------------------
+Cansemi:
+  "110MS":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Cansemi 110nm Mixed-Signal CMOS"
+
+  "180MS":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Cansemi 180nm Mixed-Signal CMOS"
+
+# ---------------------------------------------------------------------------
+# ChemSemi
+# ---------------------------------------------------------------------------
+ChemSemi:
+  "G20":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "ChemSemi HBT G20"
+
+  "H40":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "ChemSemi HBT H40"
+
+# ---------------------------------------------------------------------------
+# HuaHong Semiconductor
+# ---------------------------------------------------------------------------
+HuaHong:
+  "A018S6D6":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "HuaHong CMOS A018S6D6"
+
+  "RF130GIE4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "HuaHong 130nm RF GIE4"
+
+  "SI130GEE4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "HuaHong 130nm SOI GEE4"
+
+  "SI65NGNU4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "HuaHong 65nm SOI GNU4"
+
+# ---------------------------------------------------------------------------
+# HXM
+# ---------------------------------------------------------------------------
+HXM:
+  "GBT20A1":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "HXM GBT20A1"
+
+# ---------------------------------------------------------------------------
+# LGIT
+# ---------------------------------------------------------------------------
+LGIT:
+  "LGIT_Interposer":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "LGIT Interposer"
+
+# ---------------------------------------------------------------------------
+# Lion Semiconductor
+# ---------------------------------------------------------------------------
+Lion:
+  "LH06_M20":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion HBT LH06 M20"
+
+  "LH09":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion HBT LH09"
+
+  "LH0Y_M20":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion HBT LH0Y M20"
+
+  "InGaP_LH0X_M20":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion InGaP HBT LH0X M20"
+
+  "LC01":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion IPD LC01"
+
+  "LC02":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion IPD LC02"
+
+  "LC03":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Lion IPD LC03"
+
+# ---------------------------------------------------------------------------
+# Murata
+# ---------------------------------------------------------------------------
+Murata:
+  "ADS_murata":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Murata ADS PDK"
+
+# ---------------------------------------------------------------------------
+# NSI (Novel Semiconductor International)
+# ---------------------------------------------------------------------------
+NSI:
+
+  "130RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "NSI 130nm RF SOI"
+
+# ---------------------------------------------------------------------------
+# Panasonic
+# ---------------------------------------------------------------------------
+Panasonic:
+  "Ph4.9_PDK":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Panasonic Phase 4.9 HBT PDK"
+
+  "Ph5.5_PDK":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Panasonic Phase 5.5 HBT PDK"
+
+# ---------------------------------------------------------------------------
+# SANAN Optoelectronics
+# ---------------------------------------------------------------------------
+SANAN:
+  "BiHEMT_B50ED11":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN BiHEMT B50ED11"
+
+  "C02CB11":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN C02CB11"
+
+  "H10HP36":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H10HP36"
+
+  "H10HP56":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H10HP56"
+
+  "H20HG2":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20HG2"
+
+  "H20HG3":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20HG3"
+
+  "H20HG62":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20HG62"
+
+  "H20HG72":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20HG72"
+
+  "H20HP12":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20HP12"
+
+  "H20P24":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SANAN HBT H20P24"
+
+# ---------------------------------------------------------------------------
+# SMEC
+# ---------------------------------------------------------------------------
+SMEC:
+  "CPDK_Bump":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMEC Bump IPD PDK"
+
+# ---------------------------------------------------------------------------
+# SMIC (Semiconductor Manufacturing International Corporation)
+# ---------------------------------------------------------------------------
+SMIC:
+  "Gendum":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMIC Gendum process"
+
+  "130RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMIC 130nm RF SOI"
+
+  "350RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMIC 350nm RF"
+
+  "65RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMIC 65nm RF SOI"
+
+  "65RF_Gen2":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "SMIC 65nm RF SOI Gen2"
+
+# ---------------------------------------------------------------------------
+# ST (STMicroelectronics)
+# ---------------------------------------------------------------------------
+ST:
+  "B9MWHR":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_st.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "ST BiCMOS B9MWHR"
+
+  "HCMOS9GP":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_st.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "ST HCMOS9GP SOI"
+
+# ---------------------------------------------------------------------------
+# TowerJazz / Tower Semiconductor
+# ---------------------------------------------------------------------------
+TowerJazz:
+  "CS18":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "TowerJazz CS18"
+
+  "TPS65RSA":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "TowerJazz TPS65RSA"
+
+  "TPS65RSB":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "TowerJazz TPS65RSB"
+
+# ---------------------------------------------------------------------------
+# UMC (United Microelectronics Corporation)
+# ---------------------------------------------------------------------------
+UMC:
+  "110RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "UMC 110nm RF SOI"
+
+  "55RF":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "UMC 55nm RF SOI"
+
+# ---------------------------------------------------------------------------
+# Wavetek
+# ---------------------------------------------------------------------------
+Wavetek:
+  "Filter_SAW":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Wavetek SAW Filter PDK"
+
+  "Shuttle_0614":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Wavetek HBT Shuttle 0614"
+
+  "Shuttle_0619":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Wavetek HBT Shuttle 0619"
+
+  "WaveTek_ED50_PDK_20140807":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Wavetek ED50 PDK 2014-08-07"
+
+# ---------------------------------------------------------------------------
+# WIN Semiconductors
+# ---------------------------------------------------------------------------
+WIN:
+  "GaN_HEMT_NP25_00":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN GaN HEMT NP25_00"
+
+  "H01U_H7":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H01U H7"
+
+  "H01U_R7":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H01U R7"
+
+  "H02U_43":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U v43"
+
+  "H02U_44":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U v44"
+
+  "H02U_91":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U v91"
+
+  "H02U_C3":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U C3"
+
+  "H02U_C4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U C4"
+
+  "H02U_C5":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U C5"
+
+  "H02U_C6":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U C6"
+
+  "H02U_D3":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U D3"
+
+  "H02U_D4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U D4"
+
+  "H02U_D5":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U D5"
+
+  "H02U_D5_ETH":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U D5 ETH variant"
+
+  "H02U_D6":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U D6"
+
+  "H02U_E4":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U E4"
+
+  "H02U_F5":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U F5"
+
+  "H02U_H5":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U H5"
+
+  "H02U_LC":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U LC"
+
+  "H02U_PD":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U PD"
+
+  "H02U_VC":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN HBT H02U VC"
+
+  "1P2M_10":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN IPD 1P2M v10"
+
+  "pHEMT_PD25_00":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN pHEMT PD25_00"
+
+  "pHEMT_PP10_10":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN pHEMT PP10_10"
+
+  "pHEMT_PP10_11":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN pHEMT PP10_11"
+
+  "pHEMT_PP25_20":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "WIN pHEMT PP25_20"
+
+# ---------------------------------------------------------------------------
+# Cadence (demonstration / reference PDK — for testing only)
+# ---------------------------------------------------------------------------
+Cadence:
+  "gpdk045":
+    sosd_template:    "other_sosd.cfg"
+    tech_name:        "gpdk045"
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         false
+    eda_module:       "module_temp_other.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Cadence generic 45nm reference PDK (demo/testing)"
+
+# ---------------------------------------------------------------------------
+# Reserved metadata — NOT a foundry entry
+# ---------------------------------------------------------------------------
+# Processes that need a special csh_init source in the WaferID alias
+alias_special_processes:
+  - "H9SOIFEM"
+  - "DK_rlc06c_3.3"

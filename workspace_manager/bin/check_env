@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""
+bin/check_env - Pre-flight environment checker.
+
+Run this on the target server before deployment to verify required paths,
+Python packages, configuration files, SOS tools, and X11 readiness.
+"""
+
+import argparse
+import importlib
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import List
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+PASS = "\033[32m[OK]\033[0m"
+FAIL = "\033[31m[FAIL]\033[0m"
+WARN = "\033[33m[WARN]\033[0m"
+SKIP = "\033[90m[SKIP]\033[0m"
+
+failures: List[str] = []
+
+
+def check(label: str, ok: bool, detail: str = "",
+          warn_only: bool = False) -> None:
+    if ok:
+        symbol = PASS
+    elif warn_only:
+        symbol = WARN
+    else:
+        symbol = FAIL
+    print("  {0}  {1}{2}".format(
+        symbol,
+        label,
+        "  ({0})".format(detail) if detail else "",
+    ))
+    if not ok and not warn_only:
+        failures.append(label)
+
+
+def section(title: str) -> None:
+    print("\n-- {0} {1}".format(title, "-" * 42))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--quick", action="store_true",
+                        help="Skip live SOS server test")
+    args = parser.parse_args()
+
+    print("workspace_manager pre-flight check")
+    print("=" * 50)
+
+    section("Python")
+    ver = sys.version_info
+    check("Python >= 3.6  (found {0}.{1})".format(ver.major, ver.minor),
+          ver >= (3, 6))
+
+    section("Python packages")
+    for pkg, install in [("yaml", "pyyaml"),
+                         ("jinja2", "jinja2"),
+                         ("tkinter", "tkinter (system package)")]:
+        try:
+            importlib.import_module(pkg)
+            check(pkg, True)
+        except ImportError:
+            check(pkg, False, "pip install {0}".format(install))
+
+    section("workspace_manager config files")
+    pkg_root = Path(__file__).resolve().parent.parent
+    cfg_dir = pkg_root / "etc"
+    if not cfg_dir.is_dir():
+        cfg_dir = pkg_root / "config"
+    for rel_path in [
+        "settings.yaml",
+        "runtime.yaml",
+        "workspace.yaml",
+        "personnel.yaml",
+        "pdk_map.yaml",
+        "sos_config/other_sosd.cfg",
+        "sos_config/7rf_sosd.cfg",
+        "sos_config/xmc1.0_sosd.cfg",
+        "sos_config/xmc1.2_sosd.cfg",
+        "eda_config/module_temp_other.cshrc",
+        "eda_config/module_temp_8sw.cshrc",
+        "pdk_config/global_config/cds.lib",
+        "pdk_config/GF/8sw/default/pdk.lib",
+        "pdk_config/GF/8sw/default/library_config.lib",
+        "pdk_config/GF/8sw/default/waferID_sos.lib",
+    ]:
+        path = cfg_dir / rel_path
+        check("{0}/{1}".format(cfg_dir.name, rel_path), path.exists())
+
+    section("Config singleton")
+    try:
+        from core.config import Config
+        cfg = Config()
+        check("Config().load()", True,
+              "{0} persons, {1} foundries".format(
+                  len(cfg.all_persons()), cfg.available_foundries()))
+    except Exception as exc:
+        check("Config().load()", False, str(exc))
+        cfg = None
+
+    if cfg:
+        section("Resolved software template paths")
+        for label, path in [
+            ("sos_config_dir", cfg.sos_config_dir),
+            ("eda_config_dir", cfg.eda_config_dir),
+            ("pdk_config_dir", cfg.pdk_config_dir),
+            ("user_config_dir", cfg.user_config_dir),
+            ("global_cds_lib", cfg.global_cds_lib_path),
+        ]:
+            exists = os.path.exists(path)
+            symbol = PASS if exists else FAIL
+            print("  {0}  {1}: {2}".format(symbol, label, path))
+            if not exists:
+                failures.append(label)
+
+        section("Server paths (existence)")
+        for label, path in [
+            ("template_dir", cfg.template_dir),
+            ("project_root", cfg.project_root),
+            ("sos_data_root", cfg.sos_data_root),
+            ("log_dir", cfg.log_dir),
+            ("alias_file", cfg.alias_file),
+        ]:
+            exists = os.path.exists(path)
+            symbol = PASS if exists else WARN
+            # Not a FAIL; paths may only exist on the target server.
+            print("  {0}  {1}: {2}".format(symbol, label, path))
+
+    section("SOS CLI tools")
+    check("soscmd in PATH", shutil.which("soscmd") is not None, warn_only=True)
+    check("sosadmin in PATH", shutil.which("sosadmin") is not None,
+          warn_only=True)
+    check("bsub in PATH", shutil.which("bsub") is not None, warn_only=True)
+
+    if not args.quick and shutil.which("sosadmin"):
+        section("Live SOS server")
+        try:
+            result = subprocess.run(
+                ["sosadmin", "list"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                timeout=10,
+            )
+            servers = [
+                line.strip()
+                for line in result.stdout.splitlines()
+                if line.strip()
+            ]
+            check("sosadmin list", result.returncode == 0,
+                  "{0} servers: {1}".format(len(servers), servers[:3]))
+        except Exception as exc:
+            check("sosadmin list", False, str(exc))
+    else:
+        print("\n  {0}  Live SOS server check skipped".format(SKIP))
+
+    section("Display (X11)")
+    display = os.environ.get("DISPLAY", "")
+    symbol = PASS if display else WARN
+    print("  {0}  DISPLAY={1}".format(
+        symbol,
+        display or "(not set) - GUI will not launch",
+    ))
+
+    print("\n" + "=" * 50)
+    if not failures:
+        print("{0}  All checks passed - ready to deploy.".format(PASS))
+        sys.exit(0)
+
+    print("{0}  {1} check(s) failed:".format(FAIL, len(failures)))
+    for failure in failures:
+        print("     - {0}".format(failure))
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

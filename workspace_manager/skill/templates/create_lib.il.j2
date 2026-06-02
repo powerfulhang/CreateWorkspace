@@ -1,0 +1,49 @@
+;; File Name: skill/templates/create_lib.il.j2
+;; Author:    user01
+;; Time:      2026-05-28
+;; Version:   V2.3
+;; Description: Phase 1 OA library creation with explicit success exit for replay mode
+;; IC231 + SOS 7.20 two-phase replay.
+;; Tech binding is intentionally ABSENT from this script.
+;; See techbind_lib.il for Phase 2.
+;;
+;; Round 28: lib_root injected by runner, explicit libpath passed to ddCreateLib.
+;;   ddCreateLib uses strcat(libroot "/" libname) instead of relative path.
+;;   Returns nil on failure; errcount tracks failures; exit(1) surfaces them.
+;; Round 29: ddGetObj idempotency check added.
+;; Round 30: Version bump confirming explicit libpath is present.
+;;   sh05 deployed version was missing libpath (used wrong static file as reference).
+;;   ddCreateLib MUST receive explicit path; relying on cds.lib DEFINE paths
+;;   is unsafe (can be overridden by stale waferID_sos.lib entries).
+;; Round 32: explicit exit() added on success so virtuoso -replay does not
+;;   fall back into interactive mode and bubble up rc=1 after a clean run.
+let( (liblist libroot libname libpath result errcount)
+    libroot = "{{ lib_root }}"
+    liblist = list(
+{%- for name in lib_names %}
+        "{{ name }}"{{ "," if not loop.last else "" }}
+{%- endfor %}
+    )
+    errcount = 0
+    foreach( libname liblist
+        libpath = strcat( libroot "/" libname )
+        printf("CREATE_LIB: %s -> %s\n" libname libpath)
+        if( ddGetObj( libname ) then
+            printf("CREATE_LIB SKIP (already exists): %s\n" libname)
+        else
+            result = ddCreateLib( libname libpath )
+            if( result then
+                printf("CREATE_LIB OK: %s\n" libname)
+            else
+                printf("CREATE_LIB FAIL: %s at %s\n" libname libpath)
+                errcount = errcount + 1
+            ) ; if result
+        ) ; if ddGetObj
+    ) ; foreach
+    if( errcount > 0 then
+        printf("CREATE_LIB ERRORS=%d\n" errcount)
+        exit( 1 )
+    ) ; if
+    printf("CREATE_LIB COMPLETE\n")
+    exit()
+) ; let

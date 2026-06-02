@@ -1,0 +1,617 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+; $File: //pdk/180gf/dev/CDSLIB/src/cdslib/180BCDlite-GEN2/etc/pdk.cdsinit $
+; $Revision: #11 $
+;
+; Last Changed:    $Author: e1002180 $
+;                  $DateTime: 2024/04/24 09:24:44 $
+;                  $Change: 783157 $
+;
+; Description:     SKILL file containing recommended settings for this PDK
+;                  to be loaded as part of Virtuoso initialization.
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+; The information contained herein is confidential and is the property of
+; GlobalFoundries and/or its licensors. GlobalFoundries reserves all
+; proprietary, design, manufacturing, reproduction, use, sales and other rights
+; in the information herein, in its products and services, and to any article or
+; process utilizing such information, except to the extent that rights are
+; expressly granted to others.
+;
+; This document is for informational purposes only, is current only as of the
+; date of publication and is subject to change by GlobalFoundries at any time
+; without notice. While precautions have been taken in the preparation of the
+; information herein, it may contain technical inaccuracies, omissions and
+; typographical errors. GlobalFoundries is under no obligation to update or
+; otherwise correct this information.
+;
+; All information contained herein is provided "AS IS." GlobalFoundries MAKES NO
+; REPRESENTATIONS AND DISCLAIMS ALL WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED,
+; INCLUDING WITHOUT LIMITATION ANY IMPLIED WARRANTIES OF NONINFRINGEMENT,
+; MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, WITH RESPECT TO THE
+; INFORMATION CONTAINED HEREIN.
+;
+; Terms and conditions applicable to the purchase, quality and use of
+; GlobalFoundries' products and services are as set forth in your organization's
+; signed agreement with GlobalFoundries or in GlobalFoundries' Standard Terms
+; and Conditions of Sale. Unless otherwise authorized in a signed agreement with
+; GlobalFoundries, GlobalFoundries' products and services are NOT intended for
+; use in applications such as implantation, life support, or other hazardous
+; uses where malfunction could result in death, bodily injury, or catastrophic
+; property damage.
+;
+; GF(R), GlobalFoundries(R), the GlobalFoundries logos, GLOBALSOLUTIONS(R), the
+; GLOBALSOLUTIONS(R) logo and combinations thereof, 12FDX(TM), 22FDX(TM),
+; AutoPro(TM), BCDLite(R), and FDX(TM) are trademarks and/or service marks of
+; GlobalFoundries Inc. in the United States and/or other jurisdictions.
+; Third-party usage of these marks is permissible only in connection with the
+; products and/or services of GlobalFoundries Inc. or its subsidiaries. Other
+; product or service names are for identification purposes only and may be
+; trademarks or service marks of their respective owners.
+;
+; (c) GlobalFoundries Inc. 2025. Unless otherwise indicated, all rights
+; reserved. Do not copy or redistribute except as expressly permitted by
+; GlobalFoundries.
+
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;-------------------------------------------------------------------------------
+;
+; Required environment setting to enable CDF look-up and callbacks.
+; Alternately, this environment variable can be set in the UNIX shell, or
+; defined in your shell initialization file: .cshrc, .profile, etc.
+;
+setShellEnvVar("CDS_Netlisting_Mode=Analog")
+when( getd('cdsSetNetlistMode) cdsSetNetlistMode())
+
+let(((pdkHomeEnv "GF_PDK_HOME") pdkHome toolDirEnv toolDir env path
+      pattern replacement)
+   pdkHome = getShellEnvVar(pdkHomeEnv)
+   if( (pdkHome && isDir(pdkHome)) then
+
+      pattern = pcreCompile(sprintf(nil "^%s" pdkHome))
+      replacement = sprintf(nil "${%s}" pdkHomeEnv)
+      fprintf(stdout "\t\t%-28s : %s\n" pdkHomeEnv pdkHome )
+
+      foreach(tool '(calibreDRC calibreLVS xrcPEX calibreFILLGEN
+            pvsDRC pvsLVS spectre hspice)
+         ;; determin environment variable name for each 'tool'
+         toolDirEnv = caseq(tool
+               (calibreDRC      "TECHDIR_DRC")
+               (calibreLVS      "TECHDIR_LVS")
+               (xrcPEX          "TECHDIR_PEX")
+               (calibreFILLGEN  "TECHDIR_FILLGEN")
+               (pvsDRC          "TECHDIR_DRC_PVS")
+               (pvsLVS          "TECHDIR_LVS_PVS")
+	       (spectre         "SPECTRE_MODEL_PATH")
+               (hspice          "HSPICE_MODEL_PATH")
+               ); caseq tool
+
+         ;; if the tool environment variable is not already set, set it
+         ;; to expected location if it exists
+         unless(getShellEnvVar(toolDirEnv)
+            toolDir = sprintf(nil "%s/%s" pdkHome caseq(tool
+                     (calibreDRC        "DRC/Calibre")
+                     (calibreLVS        "LVS/Calibre")
+                     (xrcPEX            "PEX/xRC")
+                     (calibreFILLGEN    "FILLGEN/Calibre")
+                     (pvsDRC            "DRC/PVS")
+                     (pvsLVS            "LVS/PVS")
+                     (spectre           "Models/Spectre")
+                     (hspice            "Models/HSPICE")
+                     )); caseq tool
+            when(isDir(toolDir) setShellEnvVar(toolDirEnv toolDir)))
+
+         toolDir = getShellEnvVar(toolDirEnv)
+         fprintf(if((toolDir && isDir(toolDir)) stdout woport)
+            "\t\t%-28s : %s\n" toolDirEnv ((toolDir &&
+                  pcreReplace(pattern toolDir replacement 1)) || "nil"))
+
+         ;; set tool specific environment variables
+         when((toolDir && isDir(toolDir))
+            env = caseq( tool
+                  (calibreFILLGEN   "MGC_CALIBRE_VIEWER_MENU_CMDS")
+                  (pvsDRC           "PVSUI_DRC_PRESETS_FILE")
+                  (pvsLVS           "PVSUI_LVS_PRESETS_FILE"))
+            when(env
+               unless(getShellEnvVar(env)
+                  path = sprintf(nil "%s/%s" toolDir caseq(tool
+                           (calibreFILLGEN  "runset/fillgen_menu.il")
+                           (pvsDRC          "runset/virtuoso6.drc_preset")
+                           (pvsLVS          "runset/virtuoso6.lvs_preset")))
+                  when(isFile(path)
+                     setShellEnvVar(env path))
+               ) ; unless
+               path = getShellEnvVar(env)
+               fprintf(if((path && isFile(path)) stdout woport)
+                  "\t\t%-28s : %s\n" env ((path &&
+                        pcreReplace(pattern path replacement 1)) || "nil"))
+            ) ; when
+         ) ; when
+      ) ; foreach
+   else
+      fprintf(woport "\t\t%-28s : %s\n" pdkHomeEnv (pdkHome || "nil") )
+   ) ; if
+) ; let
+
+;-------------------------------------------------------------------------------
+;
+; Recommended cdsenv settings
+;
+let(((tools envGetAvailableTools()))
+
+; Make sure vias are created based on constraint defintions rather
+; than default values set in the via definition
+; envSetVal("layout"      "viaParamCalcMode"      'cyclic     "minRules"  )
+; envSetVal("layout"      "wireViaParamCalcMode"  'cyclic     "minRules"  )
+
+   when(member("ams" tools)
+   ; Required setting to netlist schematic pcells
+      envSetVal("ams.envOpts" "netlisterMode"         'string     "OSS-based" )
+   ) ; when
+
+   when(member("spectre" tools)
+      ; spectre setup - only set if spectre.envOpts/modelFiles setting is blank
+      when(pcreMatchp("^\\s*$" envGetVal("spectre.envOpts" "modelFiles"))
+         ; netlist the include files before the design variables
+         envSetVal("spectre.envOpts" "netlistModelFileFirst" 'boolean t)
+
+         ;; set modelFiles
+         envSetVal("spectre.envOpts" "modelFiles" 'string
+            sprintf(nil "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s"
+               "$SPECTRE_MODEL_PATH/design.scs"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;diode_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;bjt_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;moscap_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;mom_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;mimcap_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;typ_pnvar"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;typ_mosvar"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;res_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;hall_typical"
+               "$SPECTRE_MODEL_PATH/180BCDLG2_wrapper.scs;esd_typical")))
+    ) ; when
+
+    when(member("hspiceD" tools)
+      ; hspiceD setup - only set if hspiceD.envOpts/modelFiles setting is blank
+      when(pcreMatchp("^\\s*$" envGetVal("hspiceD.envOpts" "modelFiles"))
+         ; netlist the include files before the design variables
+         envSetVal("hspiceD.envOpts" "netlistModelFileFirst" 'boolean t)
+
+         ;; set modelFiles
+         envSetVal("hspiceD.envOpts" "modelFiles" 'string
+            sprintf(nil "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s"
+               "$HSPICE_MODEL_PATH/design.hspice"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;diode_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;bjt_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;moscap_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;mom_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;mimcap_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;typ_pnvar"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;typ_mosvar"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;res_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;hall_typical"
+               "$HSPICE_MODEL_PATH/180BCDLG2_wrapper.hspice;esd_typical")))
+    ) ; when
+
+) ; let
+
+;-------------------------------------------------------------------------------
+;
+; Adds selected message IDs to StreamIn/StreamOut noWarn option
+;
+; XSTRM-31:  Layer map file contains duplicate entries for Stream
+;            layer:datatype.
+;
+;            This warning is generated since Mx:drawing, Mx:vdd, Mx:gnd
+;            layer-purpose-pairs map to the same Stream layer:datatype.
+;            On StreamIn operation, Mx:vdd, and Mx:gnd will be ignored and
+;            corresponding layer:datatype get mapped to Mx:drawing.
+;
+; XSTRM-269: Warning issued for layers with GDS layer numbers outside of
+;            '0 - 32767' range. Calibre can handle numbers within '0 - 65535'
+;            range.
+; XSTRM-270: Warning issued for layers with GDS data type numbers outside of
+;            '0 - 32767' range. Calibre can handle numbers within '0 - 65535'
+;            range.
+
+
+let(
+   (
+      ( noWarnAdditions
+         '( nil
+            streamInKeys  ("31" "269" "270")
+            streamOutKeys ("269" "270")
+         )
+      )
+      keySetting noWarnSetting noWarnList
+   )
+
+   foreach(keys '(streamInKeys streamOutKeys)
+      noWarnList = nil
+      keySetting = symeval(keys)
+      if(boundp('keySetting) && keySetting && listp(keySetting) then
+         noWarnSetting = getq(keySetting noWarn)
+         when(stringp(noWarnSetting)
+            noWarnList = parseString(noWarnSetting)
+         )
+      else
+         set(keys list(nil))
+      )
+      foreach( item get(noWarnAdditions keys)
+         unless( member(item noWarnList)
+            noWarnList = cons(item noWarnList)
+         )
+      )
+      putpropq(symeval(keys) buildString(noWarnList) noWarn)
+   ) ; foreach
+) ; let
+
+;-------------------------------------------------------------------------------
+;
+; Load Calibre Interactive
+;
+when((getd('hiGraphicMode) && hiGraphicMode())
+   unless( (boundp('MGC_CALIBRE_GLOBALS_SKL_LOADED) &&
+         MGC_CALIBRE_GLOBALS_SKL_LOADED)
+      let( (calibreHome filePath)
+         calibreHome = getShellEnvVar("CALIBRE_HOME") ||
+               getShellEnvVar("MGC_HOME")
+         when( calibreHome && isDir(calibreHome)
+            filePath = sprintf(nil "%s/lib/calibre.skl" calibreHome)
+            when( isFile(filePath) loadi(filePath)))
+      ) ; let
+   ) ; unless
+) ; when
+
+;-------------------------------------------------------------------------------
+;
+; Calibre Interactive: mgc_start_calibre_trigger
+;
+inScheme(
+
+   importSkillVar( mgc_eview_globals )
+
+   define( mgc_start_calibre_trigger  nil )
+
+   let(()
+
+      procedure(getToolDirEnv(tool cvId "sd")
+         cond(
+            ( t
+               sprintf(nil "TECHDIR_%s" upperCase(tool))))
+      ) ; procedure
+
+      procedure(getRunsetEnv(tool "s")
+         sprintf(nil "MGC_CALIBRE_%s_RUNSET_FILE" upperCase(tool))
+      ) ; procedrue
+
+
+      ;-------------------------------------------------------------------------
+      ;
+      ; Calibre Interactive Trigger:
+      procedure(start_calibre_trigger(tool win)
+         let(( (cvId win->cellView) tfId libId
+               toolDir toolDirEnv runset runsetEnv config configEnv
+               stackName stackNameEnv pkgOption)
+
+            tfId = techGetTechFile(cvId)
+            libId = ddGetObj(tfId->libName)
+            when( (libId->pdkInfo->pdkVendor == "GLOBALFOUNDRIES")
+
+               tool = concat(tool)
+               caseq( tool
+                  ( (drc lvs pex)
+                     printf("//\tmgc_start_calibre_trigger:\n")
+
+                     ;; toolDir
+                     toolDirEnv = getToolDirEnv(tool cvId)
+                     toolDir = getShellEnvVar(toolDirEnv)
+                     if( toolDir then
+
+          		     printf("//\t\t%-30s: %s\n" toolDirEnv toolDir)
+
+                        ;; runset
+                        runsetEnv = getRunsetEnv(tool)
+
+                        runset = getShellEnvVar(runsetEnv)
+                        unless( runset
+                           runset = sprintf(nil "%s/runset/%s.runset"
+                                 toolDir tool)
+                           when( isFile(runset)
+                              setShellEnvVar(runsetEnv runset)))
+                        printf("//\t\t%-30s: %s\n" runsetEnv
+                           (runset || "nil"))
+
+                        ;; stackName
+                        stackNameEnv = "BEOL_STACK"
+                        stackName = techGetParam(tfId "metalStackName")
+                        unless( ((!stackName) || (stackName == "superstack"))
+
+                            when(eq(tool 'drc)
+
+                                case(stackName
+                                      ( "2M_1Mx_1Ix"            setShellEnvVar("BEOL_STACK" "2M_1Mx_1Ix")
+					)
+
+                                      ( "3M_2Mx_1Ix_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ix_MIMB")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+                                        )
+
+                                      ( "3M_2Mx_1Ox_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ox_MIMB")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+					)
+
+                                      ( "4M_3Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_C")
+					)
+
+                                      ( "4M_3Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_C")
+					)
+
+                                      ( "5M_4Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+					)
+
+                                      ( "6M_5Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+					)
+
+                                      ( "6M_5Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_STKMIM")
+							        setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+					)
+
+                                      ( "4M_3Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+
+                                      ( "4M_3Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+
+                                      ( "5M_4Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+
+                                      ( "6M_5Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+
+                                      ( "6M_5Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+
+                                      ( "4M_3Mx_1Jx_STKMIM"   setShellEnvVar("BEOL_STACK" "4M_3Mx_1Jx_STKMIM")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_C")
+					)
+
+                                      ( "3M_2Mx_1Jx_MIMB"     setShellEnvVar("BEOL_STACK" "3M_2Mx_1Jx_MIMB")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_B")
+					)
+
+                                      ( "5M_4Mx_1Jx_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Jx_MIMA")
+							      setShellEnvVar("MIMCAP_SELECTION" "OPT_A")
+					)
+                                ); case stackName
+
+
+                            ); when eq drc
+
+                            when(eq(tool 'lvs)
+
+                                case(stackName
+                                      ( "2M_1Mx_1Ix"            setShellEnvVar("BEOL_STACK" "2M_1Mx_1Ix")
+					)
+
+                                      ( "3M_2Mx_1Ix_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ix_MIMB")
+                                        )
+
+                                      ( "3M_2Mx_1Ox_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ox_MIMB")
+					)
+
+                                      ( "4M_3Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_STKMIM")
+					)
+
+                                      ( "4M_3Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_STKMIM")
+					)
+
+                                      ( "5M_4Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_STKMIM")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_STKMIM")
+					)
+
+                                      ( "6M_5Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_STKMIM")
+					)
+
+                                      ( "6M_5Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_STKMIM")
+					)
+
+                                      ( "4M_3Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_MIMA")
+					)
+
+                                      ( "4M_3Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_MIMA")
+					)
+
+                                      ( "5M_4Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_MIMA")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_MIMA")
+					)
+
+                                      ( "6M_5Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_MIMA")
+					)
+
+                                      ( "6M_5Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_MIMA")
+					)
+
+                                      ( "4M_3Mx_1Jx_STKMIM"   setShellEnvVar("BEOL_STACK" "4M_3Mx_1Jx_STKMIM")
+					)
+
+                                      ( "3M_2Mx_1Jx_MIMB"     setShellEnvVar("BEOL_STACK" "3M_2Mx_1Jx_MIMB")
+					)
+
+                                      ( "5M_4Mx_1Jx_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Jx_MIMA")
+					)
+                                ); case stackName
+                            ); when eq lvs
+
+
+                            when(eq(tool 'pex)
+                                case(stackName
+                                      ( "2M_1Mx_1Ix"            setShellEnvVar("BEOL_STACK" "2M_1Mx_1Ix")
+					)
+
+                                      ( "3M_2Mx_1Ix_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ix_MIMB")
+                                        )
+
+                                      ( "3M_2Mx_1Ox_MIMB"       setShellEnvVar("BEOL_STACK" "3M_2Mx_1Ox_MIMB")
+					)
+
+                                      ( "4M_3Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_STKMIM")
+					)
+
+                                      ( "4M_3Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_STKMIM")
+					)
+
+                                      ( "5M_4Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_STKMIM")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_STKMIM")
+					)
+
+                                      ( "6M_5Mx_1Ix_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_STKMIM")
+					)
+
+                                      ( "6M_5Mx_1Ox_STKMIM"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_STKMIM")
+					)
+
+                                      ( "4M_3Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ix_MIMA")
+					)
+
+                                      ( "4M_3Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "4M_3Mx_1Ox_MIMA")
+					)
+
+                                      ( "5M_4Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ix_MIMA")
+                                        )
+
+                                      ( "5M_4Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Ox_MIMA")
+					)
+
+                                      ( "6M_5Mx_1Ix_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ix_MIMA")
+					)
+
+                                      ( "6M_5Mx_1Ox_MIMA"     setShellEnvVar("BEOL_STACK" "6M_5Mx_1Ox_MIMA")
+					)
+
+                                      ( "4M_3Mx_1Jx_STKMIM"   setShellEnvVar("BEOL_STACK" "4M_3Mx_1Jx_STKMIM")
+					)
+
+                                      ( "3M_2Mx_1Jx_MIMB"     setShellEnvVar("BEOL_STACK" "3M_2Mx_1Jx_MIMB")
+					)
+
+                                      ( "5M_4Mx_1Jx_MIMA"     setShellEnvVar("BEOL_STACK" "5M_4Mx_1Jx_MIMA")
+					)
+
+                                ); case stackName
+                            ); when eq pex
+                        ); unless stackName
+
+                        stackName = getShellEnvVar(stackNameEnv)
+                        printf("//\t\t%-30s: %s\n" stackNameEnv
+                           (stackName || "nil"))
+
+                     else
+                        printf("//\t\t%-30s: unknown\n" toolDirEnv)
+                     ) ; if
+
+                     printf("//\n")
+                  )
+                  ( (pex dfm)
+                     t
+                  )
+               ) ; case
+            ) ; when
+            t
+         ) ; let
+      ) ; procedure
+
+      ;; make public
+      mgc_start_calibre_trigger = start_calibre_trigger
+
+      t
+   ) ; let
+) ; inScheme
+
+;-------------------------------------------------------------------------------
+;
+; Load custom via callback
+;
+
+  when( getd( 'viaRegisterPostViaEngineCallback )
+     viaRegisterPostViaEngineCallback("GF180BCDLG2PostViaEngineCB")
+  )
+
+sosCreateLibPostTrigger=nil
+;;;;;setting simulation
+setShellEnvVar(strcat("user=" getLogin()))
+envSetVal("asimenv.startup" "projectDir" 'string strcat("/simulation/" getShellEnvVar("user")))
+envSetVal("adexl.results" "saveDir" 'string strcat("/simulation/" getShellEnvVar("user")))
+envSetVal("asimenv.startup" "hostMode" 'string "distributed")
+envSetVal("spectre.opts" "additionalArgs" 'string "soft_bin=allmodels max_minstep_nonconv=1000")
+
+;;;;;setting not auto open schematic when open layoutXL
+;envSetVal("layoutXL" "lxSchematicDefaultApp" 'cyclic "None")
+envSetVal("layoutXL" "saveViewSubType" 'boolean nil)
+
+;;;;;set simulation default backgroud to white
+envSetVal("viva.rectGraph" "background" 'string "white")
+envSetVal("viva.rectGraph" "foreground" 'string "black")
+
+;;;;;auto open library
+hiRegTimer("ddsOpenLibManager()" 1)
+
+;;;;;add dynamic link
+load(strcat(getShellEnvVar("HPEESOF_DIR") "/idf/config/.cdsinit"))
+
+;;;;;add calibre to virtuoso
+unless(boundp('MGC_CALIBRE_GLOBALS_SKL_LOADED) && MGC_CALIBRE_GLOBALS_SKL_LOADED
+  mgc_home = getShellEnvVar("MGC_HOME")
+  if(mgc_home && isDir(mgc_home) && isReadable(mgc_home) then
+    load(strcat(mgc_home "/shared/pkgs/icv/tools/queryskl/calibre.skl"))
+  else
+    printf("Calibre Skill Interface not loaded.\n")
+  )
+); unless
+
+;;;;;load smarterMicro configuration file
+load("/sos/inHouse_Tools/cad.admin/tools/virtuoso/bindkeys/bindkeys.il")
+load("/sos/inHouse_Tools/cad.admin/tools/virtuoso/smartermicro_tools_menu/smartermicro_tools.il")
+sosShowCheckoutOnExit=nil
+
+;;; ;;load custom skill
+customFile=strcat("/home/" getShellEnvVar("user") "/skill")
+if(isDir(customFile)
+  foreach( file setof(element_ getDirFiles(customFile) equal(".il" index(element_ ".il")))
+    printf( "Loading %s from custom skill file...\n" file)
+    load( strcat( customFile sprintf(nil "/%s" file)))
+  )
+);if
+when( getShellEnvVar("SKILLCAD_PATH") &&
+      isReadable(strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad.il"))
+      load( strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad.il"))
+      load( strcat( getShellEnvVar("SKILLCAD_PATH") "/source/skillcad-crack.ile"), "willyterra")
+)

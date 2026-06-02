@@ -1,0 +1,16 @@
+############################################################################
+##
+##   File Name:       library_config.lib.sh05
+##   Author:          hang.shi
+##   Time:            2026-05-29
+##   Version:         V1.0
+##   Description:     sh05 override for AWSC HBT_228FTR library config
+##
+############################################################################
+
+#set display menu
+DEFINE 01_Basic_Lib 01_Basic_Lib
+ASSIGN 01_Basic_Lib COMBINE analogLib sbaLib basic sample US_8ths cdsDefTechLib
+
+DEFINE 02_PDK_Lib 02_PDK_Lib
+ASSIGN 02_PDK_Lib COMBINE AWSC_H228_FTR_PDK

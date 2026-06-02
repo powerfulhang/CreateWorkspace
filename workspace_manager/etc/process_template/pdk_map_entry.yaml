@@ -1,0 +1,15 @@
+# =============================================================================
+# Example pdk_map entry
+# Copy this block into etc/pdk_map.yaml and replace placeholders.
+# =============================================================================
+ExampleFoundry:
+  "ExampleProcess":
+    sosd_template:    "example_process_sosd.cfg"
+    tech_name:        ~
+    has_ip_reference: false
+    ip_reference_key: ~
+    csh_init:         true
+    eda_module:       "module_temp_example_process.cshrc"
+    extra_dirs:       []
+    extra_soscmd_files: []
+    notes: "Describe the PDK source, version, and any manual setup notes."

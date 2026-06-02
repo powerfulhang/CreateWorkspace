@@ -1,0 +1,89 @@
+# =============================================================================
+# workspace_manager / personnel database
+# Single source of truth — replaces embedded staff lists in
+# shanghai_person.py and sos_person.py.
+#
+# Test environment users: user01-user05 (SH), user06-user10 (GZ)
+# =============================================================================
+
+locations:
+  SH:
+    display_name: "上海"
+    departments:
+      MPG_RX:
+        - username: "user01"
+          display_name: "User 01 (SH-RX)"
+          email: "user01@smartermicro.com"
+      MPG_TX:
+        - username: "user02"
+          display_name: "User 02 (SH-TX)"
+          email: "user02@smartermicro.com"
+      MPG_Driver:
+        - username: "user03"
+          display_name: "User 03 (SH-Driver)"
+          email: "user03@smartermicro.com"
+      SPG:
+        - username: "user04"
+          display_name: "User 04 (SH-SPG)"
+          email: "user04@smartermicro.com"
+      ERD_Layout:
+        - username: "user05"
+          display_name: "User 05 (SH-Layout)"
+          email: "user05@smartermicro.com"
+
+  GZ:
+    display_name: "广州"
+    departments:
+      MPG_RX:
+        - username: "user06"
+          display_name: "User 06 (GZ-RX)"
+          email: "user06@smartermicro.com"
+      MPG_UHB:
+        - username: "user07"
+          display_name: "User 07 (GZ-UHB)"
+          email: "user07@smartermicro.com"
+      SPG:
+        - username: "user08"
+          display_name: "User 08 (GZ-SPG)"
+          email: "user08@smartermicro.com"
+      ERD_Layout:
+        - username: "user09"
+          display_name: "User 09 (GZ-Layout)"
+          email: "user09@smartermicro.com"
+      ERD_Analog:
+        - username: "user10"
+          display_name: "User 10 (GZ-Analog)"
+          email: "user10@smartermicro.com"
+
+# ---------------------------------------------------------------------------
+# Former employees: usernames that have been removed from active projects
+# but preserved here for audit trail. New projects will not offer these.
+# ---------------------------------------------------------------------------
+former:
+  []
+
+# ---------------------------------------------------------------------------
+# Note about fixed workspace users
+# ---------------------------------------------------------------------------
+# The users who always get a workspace for every project are configured in
+# workspace.yaml -> workspace_defaults.fixed_workspace_members.
+# Their group labels there are for human management only and do not change
+# selection behavior outside that fixed-workspace rule.
+
+# ---------------------------------------------------------------------------
+# Departments available per location (used to build UI selection panels).
+# Must stay in sync with the departments listed above.
+# ---------------------------------------------------------------------------
+sh_departments:
+  - MPG_RX
+  - MPG_TX
+  - MPG_Driver
+  - SPG
+  - ERD_Layout
+
+gz_departments:
+  - MPG_RX
+  - MPG_UHB
+  - SPG
+  - ERD_Layout
+  - ERD_Analog

@@ -1,0 +1,28 @@
+############################################################################
+##
+##   File Name:       pdk.lib
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     PDK library definitions for GF 180BCDlite_GEN2 process
+##
+############################################################################
+
+#basic lib
+DEFINE cdsDefTechLib $CDSHOME/tools/dfII/etc/cdsDefTechLib
+DEFINE analogLib $CDSHOME/tools/dfII/etc/cdslib/artist/analogLib
+DEFINE sbaLib $CDSHOME/tools/dfII/etc/cdslib/artist/sbaLib
+DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic
+DEFINE sample $CDSHOME/tools/dfII/samples/cdslib/sample
+DEFINE US_8ths $CDSHOME/tools/dfII/etc/cdslib/sheets/US_8ths
+DEFINE avTech $ASSURAHOME/tools/assura/etc/avtech/avTech
+DEFINE connectLib $AMSHOME/tools/affirma_ams/etc/connect_lib/connectLib
+DEFINE logo_lib /pdk/SmarterMicro_PDK/GF_180BCD_LOGO/logo_lib
+
+#foundry pdk & sm pdk lib
+DEFINE  cmos180bcdlG2_tech  $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/cmos180bcdlG2_tech_4M_3Mx_10x_MIMA
+ASSIGN  cmos180bcdlG2_tech  DISPLAY GF
+DEFINE  cmos180bcdlG2  $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/cmos180bcdlG2
+ASSIGN  cmos180bcdlG2  DISPLAY GF
+DEFINE  cmos180bcdlG2_esd  $GF_PDK_HOME/DesignEnv/VirtuosoOA/libs/cmos180bcdlG2_esd
+ASSIGN  cmos180bcdlG2_esd  DISPLAY GF

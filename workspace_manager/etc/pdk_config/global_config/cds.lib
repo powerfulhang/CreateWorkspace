@@ -1,0 +1,23 @@
+############################################################################
+##
+##   File Name:       cds.lib
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     Global CDS library configuration template
+##
+############################################################################
+
+#load pdk library & tapeout library
+############################################################################
+#
+#    1.you can comment or uncomment the string "INCLUDE ./XXXXX_xx_xxxxx_sos.lib" by "#"
+#      to see and don't see the other's projects. example: #INCLUDE ./SXXXX_xx_revxx_sos.lib
+#    2.forbidden comment "pdk.lib" and "library_config.lib".
+#      it's best to put them in the last two lines.
+#
+############################################################################
+
+INCLUDE ./pdk.lib
+INCLUDE ./waferID_sos.lib
+INCLUDE ./library_config.lib

@@ -1,0 +1,8 @@
+; skill
+layout          instLibName           string  "csoi8sw"
+layout          ySnapSpacing          float   0.01
+layout          xSnapSpacing          float   0.01
+
+layoutXL        sfactorNames          string  "sc SC"
+
+layout          wireViaParamCalcMode  cyclic  "viaDefDefaults"

@@ -1,0 +1,27 @@
+############################################################################
+##
+##   File Name:       pdk.lib.sh05
+##   Author:          hang.shi
+##   Time:            2026-05-29
+##   Version:         V1.0
+##   Description:     sh05 override for AWSC HBT_228GTRplus PDK library definitions
+##
+############################################################################
+
+#basic lib
+DEFINE cdsDefTechLib $CDSHOME/tools/dfII/etc/cdsDefTechLib
+DEFINE analogLib $CDSHOME/tools/dfII/etc/cdslib/artist/analogLib
+DEFINE sbaLib $CDSHOME/tools/dfII/etc/cdslib/artist/sbaLib
+DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic
+DEFINE sample $CDSHOME/tools/dfII/samples/cdslib/sample
+DEFINE US_8ths $CDSHOME/tools/dfII/etc/cdslib/sheets/US_8ths
+# sh05 has no assura/ads module in the current test stack.
+#DEFINE avTech $ASSURAHOME/tools/assura/etc/avtech/avTech
+#DEFINE connectLib $AMSHOME/tools/affirma_ams/etc/connect_lib/connectLib
+
+#foundry pdk lib
+DEFINE AWSC_H228_GTRplus_PDK /pdk/AWSC/HBT_228GTRplus/Virtuoso/IC61/AWSC_H228_GTRplus_PDK
+
+# sh05 verification on 2026-05-29: these optional companion libs are absent.
+#DEFINE AWSC_CB01_PDK /pdk/AWSC/Cu_Bump_CB01_60um_dia/Cu_Bump_CB01_DesignKit_2025_02/Virtuoso/IC61/AWSC_CB01_PDK
+#DEFINE logo_lib /pdk/SmarterMicro_PDK/AWSC_228GTR_LOGO/logo_lib

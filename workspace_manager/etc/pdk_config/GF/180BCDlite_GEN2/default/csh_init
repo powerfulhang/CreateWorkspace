@@ -1,0 +1,13 @@
+############################################################################
+##
+##   File Name:       csh_init
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     CSH environment init for GF 180BCDlite_GEN2 process
+##
+############################################################################
+
+# setenv GF_PDK_HOME /pdk/GF_PDK/BCD_180BCDlite_GEN2/V1.0_1.0
+setenv GF_PDK_HOME /pdk/GF_PDK/BCD_180BCDlite_GEN2/V1.0_3.0b
+setenv CDS_SEARCHDIR $GF_PDK_HOME/DesignEnv/VirtuosoOA/setup/

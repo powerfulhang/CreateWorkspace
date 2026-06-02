@@ -1,0 +1,53 @@
+# Repository-level docs/history not included in the first software upload
+/.claude/
+/.github/
+/AGENTS.md
+/CLAUDE.md
+/CHANGELOG.md
+/CONTRIBUTING.md
+/README.md
+/docs/
+/done_by_gemini/
+/log/
+/ref/
+/CAD工作区管理系统_技术文档_V3.docx
+/MIGRATION_USAGE.md
+/create_workspace.sh
+/createworkspace_ai_knowledge_transfer_20260511.tar
+/workspace_setup.tar
+/config/
+/pdk/
+/scripts/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+*-venv/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local backup and scratch artifacts
+*.bak
+*.bak.*
+*.orig
+*.tmp
+*.swp
+*.swo
+*_backup/
+.codex_backup_*/
+
+# Common Python packaging/build output
+build/
+dist/
+*.egg-info/

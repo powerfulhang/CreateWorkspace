@@ -1,0 +1,22 @@
+############################################################################
+##
+##   File Name:       library_config.lib
+##   Author:          hang.shi
+##   Time:            2026-05-12
+##   Version:         V1.0
+##   Description:     Library config for GF 180BCDlite_GEN2 process
+##
+############################################################################
+
+#set display menu
+DEFINE 01_Basic_Lib 01_Basic_Lib
+ASSIGN 01_Basic_Lib COMBINE analogLib sbaLib basic sample US_8ths cdsDefTechLib avTech connectLib
+
+DEFINE 02_PDK_Lib 02_PDK_Lib
+ASSIGN 02_PDK_Lib COMBINE cmos180bcdlG2 cmos180bcdlG2_esd cmos180bcdlG2_tech
+
+#DEFINE 03_SmarterMicro_IP 03_SmarterMicro_IP
+#ASSIGN 03_SmarterMicro_IP COMBINE
+
+#DEFINE 04_WaferID_Lib 04_WaferID_Lib
+#ASSIGN 04_WaferID_Lib COMBINE

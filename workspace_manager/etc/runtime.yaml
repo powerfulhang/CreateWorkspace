@@ -1,0 +1,88 @@
+# =============================================================================
+# workspace_manager / runtime configuration
+# Contains: Python path, server paths, admin accounts, SOS daemon, Virtuoso
+# =============================================================================
+
+version: "2.1"
+
+# Python interpreter — overridden by etc/env.sh for shell launches
+runtime:
+  python3_path: "/usr/bin/python3"
+
+  # ── Runtime environment identifier ──
+  # Values: prod | sh05 | dev | <custom>
+  # WM_ENV env var overrides this value at runtime.
+  # IMPORTANT: set to "prod" before deploying to production (IC231).
+  wm_env: "sh05"
+
+# ---------------------------------------------------------------------------
+# Server-side paths
+# ---------------------------------------------------------------------------
+paths:
+  # ── sh05 Test Environment (current) ──
+  template_dir:   ".."
+  alias_gen:      "alias_gen.csh"
+  sos_data_root:  "/sos_data"
+
+  # ── Always the same ──
+  project_root:          "/project/Design_Data"
+  smartermicro_root:     "/project/smarterMicro_IP"
+  log_dir:               "/home/user01/LOG/workspace_manager"
+  cad_admin_home:        "/home/user01"
+
+config_paths:
+  sos_config_dir:   "etc/sos_config"
+  eda_config_dir:   "etc/eda_config"
+  pdk_config_dir:   "etc/pdk_config"
+  user_config_dir:  "etc/user_config"
+  global_cds_lib:   "etc/pdk_config/global_config/cds.lib"
+
+# ---------------------------------------------------------------------------
+# System accounts (not designers)
+# ---------------------------------------------------------------------------
+system:
+  cad_admin_user:  "cad.admin"
+  user_temp_user:  "user_temp"
+  cad_group:       "cad"
+  world_group:     "all_my_groups"
+
+# ---------------------------------------------------------------------------
+# Admin accounts — adjust per environment, do not touch code
+# ---------------------------------------------------------------------------
+admin:
+  sos_admin_user:          "user01"
+  sos_admin_env:           ""
+  sosadmin_bin:            "/softwares/cliosoft/sos_7.05.p3_linux64/bin/sosadmin"
+  sos_project_admin_user:  "user01"
+  project_admin_user:      "user01"
+
+# ---------------------------------------------------------------------------
+# SOS daemon configuration
+# ---------------------------------------------------------------------------
+sos:
+  default_server_path: "GF"
+  workarea_flags:
+    - "-LCACHED"
+
+# ---------------------------------------------------------------------------
+# Virtuoso / LSF tuning
+# ---------------------------------------------------------------------------
+virtuoso:
+  lsf_queue:           "interactive"
+  replay_timeout_s:    120
+  post_phase1_sleep_s: 5
+  post_exitsos_sleep_s: 2
+  post_newworkarea_sleep_s: 10
+
+  # ── Replay execution channel (NEW in Round 26) ──
+  # Values: bsub_interactive | bsub_batch | local
+  # Override via WM_REPLAY_MODE env var.
+  #   bsub_interactive — production default, requires INTERACTIVE=YES on LSF queue
+  #   bsub_batch       — batch LSF submission with -K (blocking wait)
+  #   local            — direct virtuoso call, no LSF; also used on sh05 because
+  #                      bsub -Ip virtuoso -replay exits non-zero there even when
+  #                      direct local replay succeeds and creates all .oalib files.
+  replay_mode:           "local"
+  bsub_interactive_flag: "-Ip"
+  bsub_batch_flags:      ["-K"]
+  bsub_batch_output:     "/tmp/wm_bsub_%J.out"

@@ -1,0 +1,46 @@
+# =============================================================================
+# Workspace Manager — User List
+#
+# Format:
+#   Location headers:    -----------Shanghai-----------
+#   Department headers:  MPG_RX:
+#   Users:               one username per line (under its department)
+#
+# Empty lines and lines starting with # are ignored.
+# Edit via Settings > Edit User List, or directly in this file.
+# Changes take effect on next application launch or Settings reload.
+# =============================================================================
+
+-----------Shanghai-----------
+
+MPG_RX:
+user01
+
+MPG_TX:
+user02
+
+MPG_Driver:
+user03
+
+SPG:
+user04
+
+ERD_Layout:
+user05
+
+-----------Guangzhou-----------
+
+MPG_RX:
+user06
+
+MPG_UHB:
+user07
+
+SPG:
+user08
+
+ERD_Layout:
+user09
+
+ERD_Analog:
+user10
